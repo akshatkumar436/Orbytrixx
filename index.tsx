@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import App, { preloadRoute } from './App';
 import '@fontsource-variable/sora';
 import './index.css';
 
@@ -16,8 +16,13 @@ if (!rootElement) {
   throw new Error('Could not find root element to mount to');
 }
 
-ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+// Each page's HTML is pre-rendered at build time (for search engines and AI
+// crawlers). Load the current page's code first so React redraws the same
+// content straight away, never a blank loading state.
+preloadRoute(window.location.pathname).then(() => {
+  ReactDOM.createRoot(rootElement).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+});

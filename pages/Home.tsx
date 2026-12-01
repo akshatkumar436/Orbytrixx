@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Plus } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { services } from '../components/services';
 import ServiceSwipe from '../components/ServiceSwipe';
 import AssistantDemo from '../components/AssistantDemo';
 import StepRail from '../components/StepRail';
+import { faqs } from '../components/faqs';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -172,6 +173,33 @@ const Home: React.FC = () => {
           <h2 id="process-heading" className="t-h2 text-brand-text max-w-[20ch]">How a project runs</h2>
           <div className="mt-14 scrim">
             <StepRail steps={processSteps} />
+          </div>
+        </div>
+      </section>
+
+      {/* Common questions: plain answers people (and search tools) can quote */}
+      <section className="border-t border-brand-line" aria-labelledby="faq-heading">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32 grid lg:grid-cols-12 gap-10 lg:gap-16">
+          <div className="lg:col-span-4 scrim self-start">
+            <h2 id="faq-heading" className="t-h2 text-brand-text max-w-[14ch]">Common questions</h2>
+            <p className="mt-5 text-brand-secondary max-w-[36ch]">
+              Another question? Email{' '}
+              <a href="mailto:contact@orbytrixx.com" className="link whitespace-nowrap">contact@orbytrixx.com</a>.
+            </p>
+          </div>
+          <div className="lg:col-span-8 scrim border-t border-brand-line">
+            {faqs.map((f) => (
+              <details key={f.q} className="group border-b border-brand-line">
+                <summary className="flex items-start justify-between gap-6 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
+                  <h3 className="t-h3 text-brand-text">{f.q}</h3>
+                  <Plus
+                    className="mt-1 w-5 h-5 shrink-0 text-brand-muted transition-transform duration-300 group-open:rotate-45 group-hover:text-brand-text"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="pb-7 -mt-1 pr-10 text-brand-secondary max-w-[62ch]">{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
