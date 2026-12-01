@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import Navbar from './components/Navbar';
@@ -21,13 +21,45 @@ const pageImports = {
   privacy: () => import('./pages/Privacy'),
   notFound: () => import('./pages/NotFound'),
 };
-const About = lazy(pageImports.about);
-const Services = lazy(pageImports.services);
-const WhyOrbytrixx = lazy(pageImports.why);
-const Contact = lazy(pageImports.contact);
-const Careers = lazy(pageImports.careers);
-const Privacy = lazy(pageImports.privacy);
-const NotFound = lazy(pageImports.notFound);
+type PageModule = { default: React.ComponentType };
+
+/**
+ * A lazily loaded page that renders straight away once its code is loaded.
+ * Every page's HTML is pre-rendered at build time, so the browser preloads the
+ * current page's code before React starts (see preloadRoute) and React never
+ * replaces that HTML with a blank loading state.
+ */
+function lazyPage(load: () => Promise<PageModule>) {
+  let Loaded: React.ComponentType | null = null;
+  const preload = () => load().then((m) => { Loaded = m.default; return m; });
+  const Lazy = lazy(preload);
+  const Page: React.FC = () => (Loaded ? <Loaded /> : <Lazy />);
+  return { Page, preload };
+}
+
+const pages = {
+  '/about': lazyPage(pageImports.about),
+  '/services': lazyPage(pageImports.services),
+  '/why-us': lazyPage(pageImports.why),
+  '/contact': lazyPage(pageImports.contact),
+  '/careers': lazyPage(pageImports.careers),
+  '/privacy': lazyPage(pageImports.privacy),
+  notFound: lazyPage(pageImports.notFound),
+};
+const About = pages['/about'].Page;
+const Services = pages['/services'].Page;
+const WhyOrbytrixx = pages['/why-us'].Page;
+const Contact = pages['/contact'].Page;
+const Careers = pages['/careers'].Page;
+const Privacy = pages['/privacy'].Page;
+const NotFound = pages.notFound.Page;
+
+/** Loads the code for the page at `pathname` (Home is already in the main bundle). */
+export function preloadRoute(pathname: string): Promise<unknown> {
+  if (pathname === '/') return Promise.resolve();
+  const page = pages[pathname as keyof typeof pages] ?? pages.notFound;
+  return page.preload().catch(() => undefined);
+}
 
 const INTRO_SEEN_KEY = 'orbytrixx:intro-seen';
 
@@ -35,7 +67,7 @@ function shouldShowIntro(pathname: string): boolean {
   // Show the brand intro once per browser session, and only on the home page.
   // Visitors arriving on an inner page (from Google, an ad or a shared link)
   // go straight to the content.
-  if (pathname !== '/') return false;
+  if (pathname !== '/' || typeof window === 'undefined') return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try {
     return sessionStorage.getItem(INTRO_SEEN_KEY) !== '1';
@@ -54,10 +86,16 @@ const SceneLayer: React.FC<{ pathname: string }> = ({ pathname }) => {
 // Full screen tall, so the footer never flashes into view while a page loads (no layout shift)
 const PageFallback = () => <div className="min-h-[100svh]" aria-busy="true" />;
 
-const AppContent = () => {
+export const AppContent = () => {
   const location = useLocation();
   const [showIntro, setShowIntro] = useState(() => shouldShowIntro(location.pathname));
   usePageMeta(location.pathname);
+
+  // index.html hides the pre-rendered page on a first visit to Home so it
+  // doesn't flash before the intro covers it. React has now drawn the intro.
+  useLayoutEffect(() => {
+    document.documentElement.classList.remove('intro-pending');
+  }, []);
 
   // Warm up the other pages on the visitor's first interaction (or after 5 s),
   // so page switches never wait and the first load isn't slowed down.
@@ -68,7 +106,7 @@ const AppContent = () => {
       if (done) return;
       done = true;
       events.forEach((e) => window.removeEventListener(e, load));
-      Object.values(pageImports).forEach((imp) => imp());
+      Object.values(pages).forEach((p) => p.preload());
     };
     events.forEach((e) => window.addEventListener(e, load, { passive: true, once: true }));
     const t = window.setTimeout(load, 5000);

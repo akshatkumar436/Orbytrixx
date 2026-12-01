@@ -11,6 +11,9 @@
     <link rel="canonical" href="https://www.orbytrixx.com/" />
     <meta name="theme-color" content="#0A0F1E" />
 
+    <!-- First visit to Home: keep the pre-rendered page hidden until the intro covers it (4 s safety limit). -->
+    <script>try{var d=document.documentElement;if(location.pathname==='/'&&sessionStorage.getItem('orbytrixx:intro-seen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending')},4000)}}catch(e){}</script>
+
     <!-- Icons -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -44,7 +47,6 @@
         "logo": "https://www.orbytrixx.com/apple-touch-icon.png",
         "image": "https://www.orbytrixx.com/og-image.png",
         "description": "Web development, AI assistants, digital marketing, AI video ads and graphic design for growing businesses.",
-        "slogan": "Designed to Build. Built to Scale.",
         "foundingDate": "2025-12-24",
         "email": "contact@orbytrixx.com",
         "telephone": "+91-7488932243",

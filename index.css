@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  /* Set by a script in index.html on a first visit to Home, removed once the intro is drawn */
+  .intro-pending #root {
+    visibility: hidden;
+  }
+
   html {
     color-scheme: dark;
     -webkit-text-size-adjust: 100%;
