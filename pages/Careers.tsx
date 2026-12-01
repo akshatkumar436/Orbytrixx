@@ -1,420 +1,344 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, Cpu, Layers, Send, FileText, Trophy, Zap, Search, UserPlus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, AlertCircle, Loader2, ChevronDown } from 'lucide-react';
 import CountryCodeSelector from '../components/CountryCodeSelector';
+import { EMAIL_RE, PRIVACY_NOTICE_VERSION, dialCode, isValidUrl, phoneError, submitToWeb3Forms } from '../components/forms';
+import FormNotice from '../components/FormNotice';
+import StepRail from '../components/StepRail';
+
+type Field = 'name' | 'email' | 'phone' | 'company' | 'role' | 'portfolio' | 'summary';
+
+const openRoles = [
+  {
+    id: 'fe-01',
+    title: 'Senior Frontend Engineer',
+    team: 'Engineering',
+    location: 'Remote',
+    type: 'Contract / freelance',
+    desc: 'Build fast, accessible React interfaces for client websites and web apps, with a strong focus on performance.',
+  },
+  {
+    id: 'ai-01',
+    title: 'AI Solutions Architect',
+    team: 'AI',
+    location: 'Remote',
+    type: 'Contract / freelance',
+    desc: 'Design and ship AI chat and voice assistants that integrate LLMs into real business workflows.',
+  },
+  {
+    id: 'ux-01',
+    title: 'UI/UX Motion Designer',
+    team: 'Design',
+    location: 'Remote',
+    type: 'Contract / freelance',
+    desc: 'Create interface designs, prototypes and motion that make our clients’ products clear and easy to use.',
+  },
+  {
+    id: 'cc-01',
+    title: 'Content Specialist',
+    team: 'Marketing',
+    location: 'Remote',
+    type: 'Opening soon',
+    desc: 'Turn technical topics into clear, engaging content for websites, social media and campaigns.',
+    isFuture: true,
+  },
+];
+
+const roleOptions = [...openRoles.filter((r) => !r.isFuture).map((r) => r.title), 'Other / General application'];
+
+const benefits = [
+  { title: 'Focused time', desc: 'Few meetings and long stretches of uninterrupted time to do your best work.' },
+  { title: 'Real ownership', desc: 'Work directly with the founders on live client projects from day one.' },
+  { title: 'Current AI tools', desc: 'Use today\'s AI tools as part of your everyday workflow.' },
+  { title: 'Room to grow', desc: 'Take on responsibility quickly in a small, ambitious team.' },
+];
+
+const hiringSteps = [
+  { title: 'Apply', desc: 'Send your details and a link to your portfolio, GitHub or CV.' },
+  { title: 'Skills conversation', desc: 'A practical talk about your past work and how you solve problems.' },
+  { title: 'Team fit', desc: 'Meet the founders and talk about how we work together.' },
+  { title: 'Offer and onboarding', desc: 'Get your offer and start on your first project.' },
+];
+
+const initialFormData = {
+  name: '',
+  email: '',
+  countryIso: 'IN',
+  phone: '',
+  company: '',
+  role: '',
+  portfolio: '',
+  summary: '',
+};
+
+const FieldError: React.FC<{ id: string; message?: string }> = ({ id, message }) =>
+  message ? (
+    <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-red-300 flex items-center gap-1.5">
+      <AlertCircle size={12} aria-hidden="true" /> {message}
+    </p>
+  ) : null;
 
 const Careers: React.FC = () => {
-  const initialFormData = {
-    name: '',
-    email: '',
-    countryCode: '+91',
-    phone: '',
-    company: '',
-    role: 'CHOOSE MISSION',
-    portfolio: '',
-    summary: ''
-  };
-
   const [formData, setFormData] = useState(initialFormData);
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const errors = useMemo(() => {
-    const errs: Record<string, string> = {};
-    
-    if (!formData.name.trim()) errs.name = "Full name is required";
-    
-    if (!formData.email) {
-      errs.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = "Enter a valid email (e.g., name@domain.com).";
-    }
-
-    if (!formData.countryCode) errs.countryCode = "Code required";
-    
-    if (!formData.phone) {
-      errs.phone = "Phone number is required";
-    } else if (!/^\d{10}$/.test(formData.phone)) {
-      errs.phone = "Please enter a valid 10-digit phone number.";
-    }
-    
-    if (!formData.company.trim()) errs.company = "Current company is required";
-    if (formData.role === 'CHOOSE MISSION') errs.role = "Please select a role";
-    if (!formData.portfolio.trim()) errs.portfolio = "Portfolio link is required";
-    if (!formData.summary.trim()) errs.summary = "Performance summary is required";
-    
+    const errs: Partial<Record<Field, string>> = {};
+    if (!formData.name.trim()) errs.name = 'Please enter your name.';
+    if (!formData.email.trim()) errs.email = 'Please enter your email address.';
+    else if (!EMAIL_RE.test(formData.email.trim())) errs.email = 'Please enter a valid email address.';
+    const pErr = phoneError(formData.phone, formData.countryIso);
+    if (pErr) errs.phone = pErr;
+    if (!formData.role) errs.role = 'Please select a role.';
+    if (!formData.portfolio.trim()) errs.portfolio = 'Please add a link to your portfolio, GitHub, LinkedIn or CV.';
+    else if (!isValidUrl(formData.portfolio.trim())) errs.portfolio = 'Please enter a valid link, e.g. https://github.com/yourname.';
+    if (formData.summary.trim().length < 20) errs.summary = 'Please tell us a bit more (at least 20 characters).';
     return errs;
   }, [formData]);
 
-  const isValid = Object.keys(errors).length === 0;
+  const showError = (f: Field) => (touched[f] ? errors[f] : undefined);
+  const fieldClass = (f: Field) => `form-field ${showError(f) ? 'form-field-error' : ''}`;
+  const describedBy = (f: Field) => (showError(f) ? `${f}-error` : undefined);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { id, value } = e.target;
+    if (id === 'phone') {
+      setFormData((prev) => ({ ...prev, phone: value.replace(/\D/g, '').slice(0, 14) }));
+    } else {
+      setFormData((prev) => ({ ...prev, [id]: value }));
+    }
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setTouched((prev) => ({ ...prev, [e.target.id]: true }));
+  };
+
+  const applyFor = (title: string) => {
+    setFormData((prev) => ({ ...prev, role: title }));
+    document.getElementById('apply-form')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (isValid) {
-      setSubmitted(true);
+    if (status === 'sending') return;
+    if (new FormData(e.currentTarget).get('botcheck')) return;
+
+    const order: Field[] = ['name', 'email', 'phone', 'role', 'portfolio', 'summary'];
+    if (Object.keys(errors).length > 0) {
+      setTouched(Object.fromEntries(order.map((f) => [f, true])));
+      const first = order.find((f) => errors[f]);
+      if (first) formRef.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
+      return;
+    }
+
+    setStatus('sending');
+    setSubmitError(null);
+    const portfolio = formData.portfolio.trim();
+    const result = await submitToWeb3Forms({
+      subject: `Job application: ${formData.role} — ${formData.name.trim()}`,
+      from_name: 'Orbytrixx Careers',
+      replyto: formData.email.trim(),
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: `${dialCode(formData.countryIso)} ${formData.phone}`,
+      current_company: formData.company.trim(),
+      role: formData.role,
+      portfolio: /^https?:\/\//i.test(portfolio) ? portfolio : `https://${portfolio}`,
+      message: formData.summary.trim(),
+      purpose: 'Review a job application',
+      privacy_notice_version: PRIVACY_NOTICE_VERSION,
+    });
+
+    if (result.ok) {
+      setStatus('sent');
+    } else {
+      setStatus('idle');
+      setSubmitError(result.message ?? "Something went wrong. Please try again.");
     }
   };
 
   const handleReset = () => {
     setFormData(initialFormData);
     setTouched({});
-    setSubmitted(false);
+    setStatus('idle');
+    setSubmitError(null);
   };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { id, value } = e.target;
-    if (id === 'phone') {
-      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
-      setFormData(prev => ({ ...prev, [id]: digitsOnly }));
-    } else {
-      setFormData(prev => ({ ...prev, [id]: value }));
-    }
-  };
-
-  const handleCountryCodeChange = (code: string) => {
-    setFormData(prev => ({ ...prev, countryCode: code }));
-    setTouched(prev => ({ ...prev, phone: true }));
-  };
-
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setTouched(prev => ({ ...prev, [e.target.id]: true }));
-  };
-
-  const openRoles = [
-    {
-      id: "fe-01",
-      title: "Senior Frontend Engineer",
-      team: "Execution",
-      location: "Remote / NY",
-      type: "Full-Time",
-      desc: "Architecting high-performance React interfaces with millisecond-precision logic."
-    },
-    {
-      id: "ai-01",
-      title: "AI Solutions Architect",
-      team: "Intelligence",
-      location: "Remote",
-      type: "Full-Time",
-      desc: "Integrating advanced LLMs and neural logic into scalable enterprise workflows."
-    },
-    {
-      id: "ux-01",
-      title: "UI/UX Motion Designer",
-      team: "Creative",
-      location: "Remote",
-      type: "Full-Time",
-      desc: "Defining the visual and behavioral language of futuristic digital ecosystems."
-    },
-    {
-      id: "cc-01",
-      title: "Content Specialist",
-      team: "Expansion",
-      location: "Remote",
-      type: "Coming Soon",
-      desc: "Synthesizing technical concepts into high-impact digital narratives.",
-      isFuture: true
-    }
-  ];
-
-  const benefits = [
-    { title: "Velocity Culture", icon: <Zap />, desc: "Focus on deep work and high-output execution over meetings." },
-    { title: "Global Network", icon: <Layers />, desc: "Collaborate with top-tier engineers and designers worldwide." },
-    { title: "AI-First Tools", icon: <Cpu />, desc: "Access the most advanced internal AI toolsets for maximum efficiency." },
-    { title: "Continuous Standard", icon: <Trophy />, desc: "Defining new industry benchmarks through rigorous innovation." }
-  ];
-
-  const hiringSteps = [
-    { num: "01", title: "Technical Application", desc: "Submit your core stack and portfolio demonstrating performance." },
-    { num: "02", title: "Logic Assessment", desc: "A deep dive into your technical reasoning and problem-solving velocity." },
-    { num: "03", title: "Cultural Orbit", desc: "Alignment check with our core values of intelligence and speed." },
-    { num: "04", title: "Onboarding Launch", desc: "Joining the collective to engineer the next standard." }
-  ];
-
-  const inputClasses = (id: string) => `w-full bg-white border ${touched[id] && errors[id] ? 'border-red-500' : 'border-slate-200'} rounded-2xl px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#0F172A] outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 transition-all placeholder:text-[#9CA3AF]`;
 
   return (
-    <div className="py-24 px-6 bg-brand-bg relative min-h-screen">
-      <div className="absolute inset-0 bg-grid opacity-40 -z-10" />
-      
-      <div className="max-w-7xl mx-auto">
-        {/* Hero Section */}
-        <section className="text-center mb-32">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-block px-5 py-1.5 rounded-full border border-brand-primary/20 bg-brand-primary/10 text-brand-primary text-[10px] font-black mb-8 tracking-[0.4em] uppercase"
-          >
-            Designed to Build. Built to Scale.
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-black mb-8 leading-tight text-brand-text tracking-tighter"
-          >
-            Join the <span className="text-gradient">Orbit.</span>
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-brand-secondary text-lg md:text-xl font-medium max-w-2xl mx-auto leading-relaxed"
-          >
-            We design and build intelligent digital solutions that deliver clarity, performance, and long-term scalability.
-          </motion.p>
-        </section>
+    <div className="max-w-7xl mx-auto px-6 lg:px-10">
+      <header className="pt-16 md:pt-24 pb-16 md:pb-24 max-w-4xl scrim">
+        <h1 className="t-h1 text-brand-text">Careers at Orbytrixx</h1>
+        <p className="mt-6 t-lede max-w-[54ch]">
+          We're a small, engineering-first team building websites, AI systems and digital campaigns for growing
+          businesses. If you care about doing great work, we'd like to hear from you.
+        </p>
+      </header>
 
-        {/* Culture / Why Us */}
-        <section className="mb-32">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {benefits.map((b, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="glass-card p-10 rounded-[2.5rem] border-brand-primary/10 flex flex-col items-center text-center group hover:border-brand-primary/30 transition-all shadow-sm"
-              >
-                <div className="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center text-brand-primary mb-6 group-hover:bg-brand-primary group-hover:text-white transition-all">
-                  {/* Fix: use React.ReactElement<any> to avoid TS error on 'size' prop */}
-                  {React.cloneElement(b.icon as React.ReactElement<any>, { size: 20 })}
-                </div>
-                <h4 className="text-xs font-black uppercase tracking-widest mb-4 text-brand-text">{b.title}</h4>
-                <p className="text-brand-secondary text-[11px] font-bold uppercase tracking-tight leading-relaxed">{b.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </section>
+      <section className="border-t border-brand-line py-16 md:py-24" aria-labelledby="working-heading">
+        <h2 id="working-heading" className="t-h2 text-brand-text">Working here</h2>
+        <ul className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-10 scrim">
+          {benefits.map((b) => (
+            <li key={b.title}>
+              <h3 className="t-h3 text-brand-text">{b.title}</h3>
+              <p className="mt-3 text-brand-secondary">{b.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* Open Roles */}
-        <section className="mb-32">
-          <div className="flex justify-between items-end mb-16">
-            <div>
-              <h2 className="text-3xl font-black text-brand-text mb-4">Open Missions</h2>
-              <p className="text-brand-secondary text-sm font-medium">Select your specialization area.</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {openRoles.map((role) => (
-              <motion.div
-                key={role.id}
-                whileHover={{ y: -5 }}
-                className={`glass-card p-10 rounded-[2.5rem] border-brand-primary/10 flex flex-col justify-between ${role.isFuture ? 'opacity-60 cursor-not-allowed' : ''}`}
-              >
-                <div>
-                  <div className="flex justify-between items-start mb-6">
-                    <span className="px-3 py-1 bg-brand-primary/10 text-brand-primary rounded-lg text-[9px] font-black uppercase tracking-widest">
-                      {role.team}
-                    </span>
-                    <span className="text-[9px] font-bold text-brand-secondary/60 uppercase tracking-widest">
-                      {role.location}
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-black text-brand-text mb-4 tracking-tight">{role.title}</h3>
-                  <p className="text-brand-secondary text-sm font-medium leading-relaxed mb-8">
-                    {role.desc}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between mt-auto">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-brand-text/40">{role.type}</span>
-                  {!role.isFuture && (
-                    <button 
-                      onClick={() => {
-                        const form = document.getElementById('apply-form');
-                        form?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="text-brand-primary font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-2 group cursor-pointer"
-                    >
-                      Initialize Application <Send className="w-3 h-3 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* How We Hire */}
-        <section className="py-24 border-y border-brand-primary/10 mb-32">
-          <div className="text-center mb-16">
-            <h2 className="text-2xl font-black text-brand-text uppercase tracking-widest">Onboarding Framework</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 relative">
-            <div className="hidden md:block absolute top-7 left-20 right-20 h-[1.5px] bg-brand-primary/10 -z-10" />
-            {hiringSteps.map((step, i) => (
-              <div key={i} className="flex flex-col items-center text-center">
-                <div className="w-14 h-14 rounded-full bg-brand-bg border-2 border-brand-primary/10 flex items-center justify-center text-brand-primary text-xs font-black mb-6 z-10">
-                  {step.num}
-                </div>
-                <h4 className="text-xs font-black uppercase tracking-widest text-brand-text mb-3">{step.title}</h4>
-                <p className="text-brand-secondary text-[10px] font-medium leading-relaxed max-w-[160px]">{step.desc}</p>
+      <section className="border-t border-brand-line py-16 md:py-24" aria-labelledby="roles-heading">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <h2 id="roles-heading" className="t-h2 text-brand-text">Open roles</h2>
+          <p className="text-brand-secondary">All roles are remote. Don't see a fit? Send a general application.</p>
+        </div>
+        <ul className="mt-12 scrim">
+          {openRoles.map((role) => (
+            <li key={role.id} className="grid md:grid-cols-12 gap-x-10 gap-y-3 py-8 border-b border-brand-line first:border-t last:border-b-0">
+              <div className="md:col-span-4">
+                <h3 className={`t-h3 ${role.isFuture ? 'text-brand-secondary' : 'text-brand-text'}`}>{role.title}</h3>
+                <p className="t-meta mt-1">{[role.team, role.location, role.isFuture ? null : role.type].filter(Boolean).join(", ")}</p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Application Form */}
-        <section id="apply-form" className="max-w-4xl mx-auto mb-32">
-          <div className="glass-card rounded-[3rem] p-10 md:p-16 border-brand-primary/10 shadow-2xl relative overflow-hidden min-h-[500px] flex flex-col justify-center bg-[#141C2D]/90">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-brand-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-            
-            <AnimatePresence mode="wait">
-              {submitted ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12"
-                >
-                  <div className="w-20 h-20 bg-brand-primary/10 rounded-full flex items-center justify-center text-brand-primary mx-auto mb-8">
-                    <CheckCircle2 size={40} />
-                  </div>
-                  <h2 className="text-3xl font-black mb-4 text-brand-text">Application Logged.</h2>
-                  <p className="text-brand-secondary font-medium mb-10">Our technical lead will review your profile within 48 hours.</p>
-                  <button 
-                    onClick={handleReset}
-                    className="text-brand-primary font-black text-xs uppercase tracking-[0.3em] underline decoration-2 underline-offset-8 cursor-pointer"
-                  >
-                    Resubmit or New Role
+              <p className="md:col-span-6 text-brand-secondary max-w-[56ch]">{role.desc}</p>
+              <div className="md:col-span-2 md:text-right">
+                {role.isFuture ? (
+                  <span className="t-meta">Opening soon</span>
+                ) : (
+                  <button type="button" onClick={() => applyFor(role.title)} className="btn btn-secondary">
+                    Apply
                   </button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  initial={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <h3 className="text-2xl font-black text-brand-text mb-10 text-center tracking-tight">Initiate Global Application</h3>
-                  <form 
-                    onSubmit={handleSubmit}
-                    className="space-y-6"
-                  >
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-t border-brand-line py-16 md:py-24" aria-labelledby="hire-heading">
+        <h2 id="hire-heading" className="t-h2 text-brand-text">How we hire</h2>
+        <div className="mt-12 scrim">
+          <StepRail steps={hiringSteps} />
+        </div>
+      </section>
+
+      <section id="apply-form" className="border-t border-brand-line py-16 md:py-24 grid lg:grid-cols-12 gap-x-16 gap-y-10" aria-labelledby="apply-heading">
+        <div className="lg:col-span-4 scrim">
+          <h2 id="apply-heading" className="t-h2 text-brand-text">Apply</h2>
+          <p className="mt-4 text-brand-secondary max-w-[36ch]">
+            We read every application and reply by email.
+          </p>
+        </div>
+        <div className="lg:col-span-8 panel p-6 sm:p-8 md:p-10">
+          <AnimatePresence mode="wait">
+            {status === 'sent' ? (
+              <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-10" role="status">
+                <CheckCircle2 className="w-8 h-8 text-brand-primary mb-6" aria-hidden="true" />
+                <h3 className="t-h2 text-brand-text">Application received</h3>
+                <p className="mt-4 text-brand-secondary max-w-[48ch]">
+                  Thanks for applying for <span className="text-brand-text">{formData.role}</span>. We'll review your profile and reply by email.
+                </p>
+                <button type="button" onClick={handleReset} className="link mt-8">
+                  Apply for another role
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div key="form" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6" aria-labelledby="apply-heading">
+                    <h3 className="t-h3 text-brand-text">Your application</h3>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Identifier</label>
-                        <input 
-                          required 
-                          id="name"
-                          placeholder="FULL NAME" 
-                          value={formData.name}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className={inputClasses('name')} 
-                        />
-                        {touched.name && errors.name && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.name}</p>}
+                      <div>
+                        <label htmlFor="name" className="form-label">Full name</label>
+                        <input id="name" autoComplete="name" placeholder="Jane Doe" value={formData.name} onChange={handleChange} onBlur={handleBlur}
+                          aria-invalid={!!showError('name')} aria-describedby={describedBy('name')} className={fieldClass('name')} />
+                        <FieldError id="name" message={showError('name')} />
                       </div>
-                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Communication</label>
-                        <input 
-                          required 
-                          id="email"
-                          type="email" 
-                          placeholder="EMAIL ADDRESS" 
-                          value={formData.email}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className={inputClasses('email')} 
-                        />
-                        {touched.email && errors.email && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.email}</p>}
+                      <div>
+                        <label htmlFor="email" className="form-label">Email</label>
+                        <input id="email" type="email" autoComplete="email" spellCheck={false} placeholder="jane@example.com" value={formData.email} onChange={handleChange} onBlur={handleBlur}
+                          aria-invalid={!!showError('email')} aria-describedby={describedBy('email')} className={fieldClass('email')} />
+                        <FieldError id="email" message={showError('email')} />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Phone Number</label>
-                        <div className={`relative flex bg-white border ${touched.phone && (errors.phone || errors.countryCode) ? 'border-red-500' : 'border-slate-200'} rounded-2xl transition-all h-14 md:h-16 focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/20 overflow-hidden`}>
-                          <CountryCodeSelector 
-                            value={formData.countryCode}
-                            onChange={handleCountryCodeChange}
-                            error={touched.phone && !!errors.countryCode}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
+                      <div>
+                        <label htmlFor="phone" className="form-label">Phone</label>
+                        <div className={`relative flex bg-brand-bg border ${showError('phone') ? 'border-red-400/80' : 'border-brand-line hover:border-[#2a3756]'} rounded-lg transition-[border-color,box-shadow] focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/25`}>
+                          <CountryCodeSelector
+                            value={formData.countryIso}
+                            onChange={(iso) => {
+                              setFormData((prev) => ({ ...prev, countryIso: iso }));
+                              setTouched((prev) => ({ ...prev, phone: !!formData.phone }));
+                            }}
                           />
-                          <input 
-                            required 
-                            id="phone"
-                            placeholder="PHONE NUMBER" 
-                            value={formData.phone}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            maxLength={10}
-                            inputMode="numeric"
-                            className="w-full bg-transparent px-4 text-[10px] font-black uppercase tracking-widest text-[#0F172A] outline-none placeholder:text-[#9CA3AF]" 
-                          />
+                          <input id="phone" type="tel" autoComplete="tel-national" inputMode="numeric" maxLength={14}
+                            placeholder={formData.countryIso === 'IN' ? '98765 43210' : 'Phone number'}
+                            value={formData.phone} onChange={handleChange} onBlur={handleBlur}
+                            aria-invalid={!!showError('phone')} aria-describedby={describedBy('phone')}
+                            className="w-full min-w-0 bg-transparent px-4 py-3.5 text-[0.9375rem] text-brand-text outline-none placeholder:text-brand-muted tabular-nums" />
                         </div>
-                        {touched.phone && errors.phone && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.phone}</p>}
+                        <FieldError id="phone" message={showError('phone')} />
                       </div>
-                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Current Company</label>
-                        <input 
-                          required 
-                          id="company"
-                          placeholder="CURRENT OR PREVIOUS COMPANY" 
-                          value={formData.company}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className={inputClasses('company')} 
-                        />
-                        {touched.company && errors.company && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.company}</p>}
+                      <div>
+                        <label htmlFor="company" className="form-label">Current or previous company <span className="font-normal text-brand-muted">(optional)</span></label>
+                        <input id="company" autoComplete="organization" placeholder="Company name" value={formData.company} onChange={handleChange} className="form-field" />
                       </div>
                     </div>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Role Selection</label>
-                        <select 
-                          id="role"
-                          value={formData.role}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className={`w-full bg-white border ${touched.role && errors.role ? 'border-red-500' : 'border-slate-200'} rounded-2xl px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#0F172A] outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 appearance-none transition-all`}
-                        >
-                          <option>CHOOSE MISSION</option>
-                          <option>FRONTEND ENGINEER</option>
-                          <option>AI ARCHITECT</option>
-                          <option>MOTION DESIGNER</option>
-                          <option>GENERAL INQUIRY</option>
-                        </select>
-                        {touched.role && errors.role && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.role}</p>}
+                      <div>
+                        <label htmlFor="role" className="form-label">Role</label>
+                        <div className="relative">
+                          <select id="role" value={formData.role} onChange={handleChange} onBlur={handleBlur}
+                            aria-invalid={!!showError('role')} aria-describedby={describedBy('role')}
+                            className={`${fieldClass('role')} appearance-none pr-10 ${formData.role ? '' : 'text-brand-muted'}`}>
+                            <option value="" disabled>Select a role</option>
+                            {roleOptions.map((r) => (
+                              <option key={r} value={r} className="text-brand-text bg-brand-bg">{r}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" aria-hidden="true" />
+                        </div>
+                        <FieldError id="role" message={showError('role')} />
                       </div>
-                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Digital Portfolio / CV Link</label>
-                        <input 
-                          required 
-                          id="portfolio"
-                          placeholder="URL (LINKEDIN/GITHUB/PORTFOLIO)" 
-                          value={formData.portfolio}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className={inputClasses('portfolio')} 
-                        />
-                        {touched.portfolio && errors.portfolio && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.portfolio}</p>}
+                      <div>
+                        <label htmlFor="portfolio" className="form-label">Portfolio, GitHub, LinkedIn or CV link</label>
+                        <input id="portfolio" type="url" inputMode="url" placeholder="https://" value={formData.portfolio} onChange={handleChange} onBlur={handleBlur}
+                          aria-invalid={!!showError('portfolio')} aria-describedby={describedBy('portfolio')} className={fieldClass('portfolio')} />
+                        <FieldError id="portfolio" message={showError('portfolio')} />
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="text-[9px] font-black uppercase tracking-widest text-brand-primary ml-4">Brief Performance Summary</label>
-                      <textarea 
-                        required
-                        id="summary"
-                        rows={4} 
-                        placeholder="TELL US ABOUT YOUR MOST COMPLEX PROJECT..." 
-                        value={formData.summary}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className={`w-full bg-white border ${touched.summary && errors.summary ? 'border-red-500' : 'border-slate-200'} rounded-2xl px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#0F172A] outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 resize-none transition-all placeholder:text-[#9CA3AF]`}
-                      ></textarea>
-                      {touched.summary && errors.summary && <p className="text-[8px] text-red-500 font-bold px-4 flex items-center gap-1 uppercase tracking-tighter"><AlertCircle size={10} /> {errors.summary}</p>}
+                    <div>
+                      <label htmlFor="summary" className="form-label">Tell us about a project you're proud of</label>
+                      <textarea id="summary" rows={5} placeholder="What did you build, what was your role, and what was the result?"
+                        value={formData.summary} onChange={handleChange} onBlur={handleBlur}
+                        aria-invalid={!!showError('summary')} aria-describedby={describedBy('summary')} className={`${fieldClass('summary')} resize-y`} />
+                      <FieldError id="summary" message={showError('summary')} />
                     </div>
 
-                    <button 
-                      type="submit" 
-                      disabled={!isValid}
-                      className={`w-full py-5 ${isValid ? 'bg-brand-primary hover:bg-brand-hover shadow-brand-primary/20' : 'bg-brand-primary/40 cursor-not-allowed'} text-white rounded-full font-black text-xs uppercase tracking-[0.3em] transition-all shadow-xl active:scale-[0.98] cursor-pointer`}
-                    >
-                      Submit Logic Profile
+                    {submitError && (
+                      <p role="alert" className="text-sm text-red-300 flex items-start gap-2 bg-red-500/10 border border-red-400/30 rounded-lg px-4 py-3">
+                        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> {submitError}
+                      </p>
+                    )}
+
+                    <button type="submit" disabled={status === 'sending'} className="btn btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-wait">
+                      {status === 'sending' ? (<><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Sending…</>) : 'Send application'}
                     </button>
-                  </form>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </section>
-      </div>
+                    <FormNotice kind="application" />
+                      {/* Spam honeypot, hidden from people and screen readers */}
+                    <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                </form>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </section>
     </div>
   );
 };

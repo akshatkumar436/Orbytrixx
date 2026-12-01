@@ -1,107 +1,54 @@
-
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Zap, Shield, Clock, TrendingUp, Users, Smartphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import LiveLoadTime from '../components/LiveLoadTime';
+
+const reasons = [
+  { title: 'Fast by default', desc: 'We optimise every page for load time, so visitors are not kept waiting.' },
+  { title: 'Checked before release', desc: 'Every release goes through quality and security checks before it goes live.' },
+  { title: 'Built to grow', desc: 'Projects are structured to take on more users and features without a rebuild.' },
+  { title: 'Clear communication', desc: 'Regular updates in plain language, focused on the business problem you hired us to solve.' },
+  { title: 'Quick to launch', desc: 'We move from idea to launch quickly, so you reach your market sooner.' },
+  { title: 'Made for phones first', desc: 'Every layout is designed for mobile first and checked on all common screen sizes.' },
+];
 
 const WhyOrbytrixx: React.FC = () => {
-  const advantages = [
-    {
-      title: "Performance First",
-      icon: <Zap className="w-6 h-6" />,
-      desc: "Every script and pixel optimized for milliseconds, ensuring a seamless user experience."
-    },
-    {
-      title: "Vetted Quality",
-      icon: <Shield className="w-6 h-6" />,
-      desc: "Robust QA processes ensure battle-tested and secure releases at every stage."
-    },
-    {
-      title: "Massive Scale",
-      icon: <TrendingUp className="w-6 h-6" />,
-      desc: "Future-ready architectures that grow seamlessly with your user base from day one."
-    },
-    {
-      title: "Client Centric",
-      icon: <Users className="w-6 h-6" />,
-      desc: "Clear, consistent communication focused on solving specific business challenges."
-    },
-    {
-      title: "Agile Implementation",
-      icon: <Clock className="w-6 h-6" />,
-      desc: "Rapid concept-to-launch methodology to give you the first-mover advantage."
-    },
-    {
-      title: "Device Optimal",
-      icon: <Smartphone className="w-6 h-6" />,
-      desc: "Flawless mobile-first experiences across all modern screen resolutions."
-    }
-  ];
-
   return (
-    <div className="py-24 px-6 bg-brand-bg">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-24 max-w-4xl mx-auto">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-black mb-8 text-brand-text"
-          >
-            Designed to Build. <br /><span className="text-gradient">Built to Scale.</span>
-          </motion.h1>
-          <p className="text-brand-secondary text-lg md:text-xl font-medium max-w-2xl mx-auto leading-relaxed">
-            We design and build intelligent digital solutions that deliver clarity, performance, and long-term scalability.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-6 lg:px-10">
+      <header className="pt-16 md:pt-24 pb-16 md:pb-24 max-w-4xl scrim">
+        <h1 className="t-h1 text-brand-text">Why work with Orbytrixx</h1>
+        <p className="mt-6 t-lede max-w-[52ch]">
+          An engineering-first studio focused on speed, quality and clear communication, from the first call to launch
+          and after.
+        </p>
+      </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {advantages.map((adv, i) => (
-            <motion.div
-              key={i}
-              className="glass-card p-10 rounded-[2.5rem] border-brand-primary/10 hover:border-brand-primary/40 transition-all duration-300 shadow-sm"
-            >
-              <div className="mb-6 text-brand-primary">
-                {adv.icon}
+      <section className="border-t border-brand-line py-16 md:py-24" aria-label="What you can expect">
+        <ul className="scrim">
+          {reasons.map((r) => (
+            <li key={r.title} className="grid md:grid-cols-12 gap-x-10 gap-y-2 py-7 border-b border-brand-line first:pt-0 last:border-b-0">
+              <h2 className="md:col-span-4 t-h3 text-brand-text">{r.title}</h2>
+              <div className="md:col-span-7">
+                <p className="text-brand-secondary max-w-[52ch]">{r.desc}</p>
+                {r.title === 'Fast by default' && <LiveLoadTime />}
               </div>
-              <h3 className="text-xl font-black mb-4 text-brand-text tracking-tight">{adv.title}</h3>
-              <p className="text-brand-secondary text-sm font-medium leading-relaxed">
-                {adv.desc}
-              </p>
-            </motion.div>
+            </li>
           ))}
-        </div>
+        </ul>
+      </section>
 
-        <section className="mt-32 mb-20">
-          <h2 className="text-2xl md:text-3xl font-black mb-16 text-center uppercase tracking-widest text-brand-text">The Scalability Benchmark</h2>
-          <div className="overflow-x-auto glass-card rounded-[2.5rem] border-brand-primary/10 shadow-sm">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-brand-primary/10 bg-white/40">
-                  <th className="py-6 px-8 text-[10px] font-black uppercase tracking-widest text-brand-secondary">Metric</th>
-                  <th className="py-6 px-8 text-[10px] font-black uppercase tracking-widest text-brand-text/50 text-center">Standard Agency</th>
-                  <th className="py-6 px-8 text-[10px] font-black uppercase tracking-widest text-brand-primary text-center">Orbytrixx</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-primary/10">
-                <tr className="hover:bg-white/10 transition-colors">
-                  <td className="py-8 px-8 text-xs font-bold text-brand-text uppercase tracking-wider">Build Time</td>
-                  <td className="py-8 px-8 text-brand-secondary/50 text-xs font-medium text-center italic">12 - 24 Weeks</td>
-                  <td className="py-8 px-8 text-brand-primary text-xs font-black text-center uppercase tracking-widest">4 - 8 Weeks</td>
-                </tr>
-                <tr className="hover:bg-white/10 transition-colors">
-                  <td className="py-8 px-8 text-xs font-bold text-brand-text uppercase tracking-wider">Performance</td>
-                  <td className="py-8 px-8 text-brand-secondary/50 text-xs font-medium text-center italic">65 - 80 Score</td>
-                  <td className="py-8 px-8 text-brand-primary text-xs font-black text-center uppercase tracking-widest">95 - 100 Score</td>
-                </tr>
-                <tr className="hover:bg-white/10 transition-colors">
-                  <td className="py-8 px-8 text-xs font-bold text-brand-text uppercase tracking-wider">Technology</td>
-                  <td className="py-8 px-8 text-brand-secondary/50 text-xs font-medium text-center italic">Conventional</td>
-                  <td className="py-8 px-8 text-brand-primary text-xs font-black text-center uppercase tracking-widest">Modern Edge</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+      <section className="border-t border-brand-line py-16 md:py-24 flex flex-col md:flex-row md:items-end justify-between gap-8" aria-labelledby="why-close">
+        <div className="scrim">
+          <h2 id="why-close" className="t-h2 text-brand-text">Tell us about your project.</h2>
+          <p className="mt-4 text-brand-secondary max-w-[44ch]">We reply by email with next steps and an estimate.</p>
+        </div>
+        <Link to="/contact" target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full sm:w-auto md:self-auto">
+          Start a project
+          <ArrowUpRight className="arrow-out w-4 h-4" aria-hidden="true" />
+        </Link>
+      </section>
     </div>
   );
-}; export default WhyOrbytrixx;
+};
+
+export default WhyOrbytrixx;

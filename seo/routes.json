@@ -1,0 +1,39 @@
+{
+  "siteUrl": "https://www.orbytrixx.com",
+  "siteName": "Orbytrixx",
+  "ogImage": "/og-image.png",
+  "routes": {
+    "/": {
+      "title": "Orbytrixx | Web Development, AI Systems & Digital Marketing Agency",
+      "description": "Orbytrixx designs and builds fast websites, AI chat and voice assistants, digital marketing campaigns and AI video ads for growing businesses. Based in Greater Noida, India."
+    },
+    "/services": {
+      "title": "Services | Web Development, AI, Marketing & Design | Orbytrixx",
+      "description": "Web development, AI assistants, digital marketing, video and AI ads, graphic design, data analysis and martech solutions from Orbytrixx."
+    },
+    "/about": {
+      "title": "About Us | Orbytrixx",
+      "description": "Orbytrixx is an engineering-first technology company founded in India in December 2025, building reliable, scalable digital products for growing businesses."
+    },
+    "/why-us": {
+      "title": "Why Choose Orbytrixx | Performance-First Digital Partner",
+      "description": "Performance-first engineering, clear communication and mobile-first delivery. See why businesses choose Orbytrixx as their digital partner."
+    },
+    "/careers": {
+      "title": "Careers | Join Orbytrixx",
+      "description": "Work with Orbytrixx on web, AI and design projects. See open roles and apply online."
+    },
+    "/contact": {
+      "title": "Contact Us | Start Your Project | Orbytrixx",
+      "description": "Tell us about your project. Email contact@orbytrixx.com, call +91 74889 32243, or send us a project inquiry online."
+    },
+    "/privacy": {
+      "title": "Privacy Policy | Orbytrixx",
+      "description": "How Orbytrixx collects, uses and protects the personal information you share through our website."
+    }
+  },
+  "notFound": {
+    "title": "Page Not Found | Orbytrixx",
+    "description": "The page you are looking for doesn't exist."
+  }
+}

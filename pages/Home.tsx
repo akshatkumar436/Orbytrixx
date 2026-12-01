@@ -1,249 +1,203 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Zap, Rocket, Layers, ArrowUpRight, Search, PencilRuler, Construction, 
-  LineChart, ExternalLink, Globe, Cpu
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
-import LogoAnimation from '../components/LogoAnimation';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { services } from '../components/services';
+import ServiceSwipe from '../components/ServiceSwipe';
+import AssistantDemo from '../components/AssistantDemo';
+import StepRail from '../components/StepRail';
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+const processSteps = [
+  {
+    title: 'Discover',
+    desc: 'We learn how your business works, who your customers are and what the project has to achieve.',
+  },
+  {
+    title: 'Design',
+    desc: 'We design the pages and the system behind them, and share them with you for review.',
+  },
+  {
+    title: 'Build',
+    desc: 'We build it with modern tools, keep it fast and clean, and launch it.',
+  },
+  {
+    title: 'Scale',
+    desc: 'After launch we keep improving it and add what your business needs as it grows.',
+  },
+];
+
+const duveServices = ['Website development', 'Social media management', 'AI video creation'];
 
 const Home: React.FC = () => {
-  const features = [
-    { title: "Intelligent Execution", icon: <Zap className="text-brand-primary" />, desc: "AI-driven workflows that prioritize precision and efficiency." },
-    { title: "High-Performance", icon: <Rocket className="text-brand-primary" />, desc: "Built for speed. We deliver lightweight, ultra-fast digital solutions." },
-    { title: "Scalable Core", icon: <Layers className="text-brand-primary" />, desc: "Architecture designed to grow seamlessly with your business needs." }
-  ];
-
-  const processSteps = [
-    {
-      number: "01",
-      title: "Discover",
-      desc: "Deep dive into your business logic, user personas, and core technical requirements.",
-      icon: <Search className="w-5 h-5" />
-    },
-    {
-      number: "02",
-      title: "Design",
-      desc: "Creating high-fidelity, conversion-focused user interfaces and system architectures.",
-      icon: <PencilRuler className="w-5 h-5" />
-    },
-    {
-      number: "03",
-      title: "Build",
-      desc: "Engineering scalable codebases with modern tech stacks and performance-first logic.",
-      icon: <Construction className="w-5 h-5" />
-    },
-    {
-      number: "04",
-      title: "Scale",
-      desc: "Optimizing and expanding your digital asset to meet growing global demand.",
-      icon: <LineChart className="w-5 h-5" />
-    }
-  ];
-
-  const customerTags = ["Website Development", "Social Media Management", "AI Video Creation"];
+  const reduce = useReducedMotion();
+  // Preview switch while the client compares layouts: /?services=swipe
+  const variant = new URLSearchParams(useLocation().search).get('services');
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.9, delay, ease: EASE },
+        };
 
   return (
-    <div className="relative">
-      <div className="absolute inset-0 bg-grid -z-10" />
-      
-      {/* Hero Section */}
-      <section className="relative min-h-[80vh] flex flex-col items-center justify-center pt-24 pb-20 px-6">
-        <div className="max-w-5xl mx-auto w-full flex flex-col items-center text-center">
-          <div className="block cursor-default select-none">
-            <LogoAnimation showWordmark={false} />
-          </div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8, ease: "easeOut" }}
-            className="mt-6"
-          >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-8 leading-[1.15] text-brand-text">
-              Designed to Build. <br /><span className="text-gradient">Built to Scale.</span>
-            </h1>
-            
-            <p className="max-w-xl mx-auto text-brand-secondary text-base md:text-lg font-medium mb-12 leading-relaxed px-4">
-              We design and build intelligent digital solutions that deliver clarity, performance, and long-term scalability.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
-              <a 
-                href="#/contact" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group w-full sm:w-auto px-10 py-4 bg-brand-primary text-white rounded-full text-xs font-black uppercase tracking-widest transition-all hover:bg-brand-hover flex items-center justify-center active:scale-95 shadow-xl shadow-brand-primary/20"
-              >
-                Launch Your Project
-                <ArrowUpRight className="ml-2 w-3.5 h-3.5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </a>
-              <Link 
-                to="/services" 
-                className="w-full sm:w-auto px-10 py-4 bg-slate-800/40 backdrop-blur hover:bg-slate-800/60 rounded-full text-xs font-black uppercase tracking-widest border border-brand-primary/10 text-brand-text transition-all flex items-center justify-center active:scale-95"
-              >
-                Explore Services
+    <>
+      {/* Hero: the particle scene (OrbitField, mounted by App) sits behind it.
+          Left: what we do. Right: a demo of the kind of AI assistant we build. */}
+      <section className="relative min-h-[min(calc(100svh-4.5rem),54rem)] flex flex-col justify-center">
+        <div className="max-w-7xl w-full mx-auto px-6 lg:px-10 pt-12 pb-16 md:pb-20 grid lg:grid-cols-12 gap-x-10 gap-y-14 items-center">
+          <div className="lg:col-span-7 scrim">
+            <motion.h1 className="t-display t-display--hero text-brand-text max-w-[20ch]" {...rise(0)}>
+              Websites, AI assistants and marketing for growing businesses.
+            </motion.h1>
+
+            <motion.p className="mt-8 t-lede max-w-[46ch]" {...rise(0.2)}>
+              Orbytrixx is a digital studio in Greater Noida, India. We build your website, set up AI assistants that
+              answer your customers, and run the ads that bring them in.
+            </motion.p>
+
+            <motion.div className="mt-9 flex flex-wrap items-center gap-3" {...rise(0.3)}>
+              <Link to="/contact" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                Start a project
+                <ArrowUpRight className="arrow-out w-4 h-4" aria-hidden="true" />
               </Link>
-            </div>
+              <Link to="/services" className="btn btn-secondary">
+                See our services
+              </Link>
+            </motion.div>
+            <motion.p className="mt-5 text-sm text-brand-secondary" {...rise(0.35)}>
+              Prefer to talk? Call{' '}
+              <a href="tel:+917488932243" className="text-brand-text underline underline-offset-4 decoration-brand-secondary/40 hover:decoration-brand-text tabular-nums">
+                +91 74889 32243
+              </a>
+            </motion.p>
+          </div>
+
+          <motion.div className="lg:col-span-5 flex lg:justify-end" {...rise(0.45)}>
+            <AssistantDemo />
           </motion.div>
         </div>
       </section>
 
-      {/* Our Happy Customer Section */}
-      <section className="py-24 px-6 relative">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <motion.span
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-brand-primary font-black tracking-[0.4em] uppercase text-[10px] mb-4 block"
-            >
-              Success Stories
-            </motion.span>
-            <motion.h2 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-3xl md:text-4xl font-black text-brand-text uppercase tracking-tight"
-            >
-              Our Happy <span className="text-gradient">Customer.</span>
-            </motion.h2>
+      {/* Services */}
+      {variant === 'swipe' ? (
+        <ServiceSwipe />
+      ) : (
+      <section className="border-t border-brand-line" aria-labelledby="services-heading">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-20 md:pt-24 pb-24 md:pb-32 grid md:grid-cols-12 gap-x-10 gap-y-12">
+          <div className="md:col-span-4">
+            <div className="md:sticky md:top-28 scrim">
+              <h2 id="services-heading" className="t-h2 text-brand-text">Services</h2>
+              <p className="mt-5 text-brand-secondary max-w-[34ch]">
+                Pick one, or let us handle the whole digital side of your business so the pieces work together.
+              </p>
+              <Link to="/services" className="link inline-block mt-6">
+                Compare all services
+              </Link>
+            </div>
           </div>
 
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="glass-card rounded-[3rem] overflow-hidden p-8 md:p-16 border-brand-primary/10 flex flex-col lg:flex-row items-center gap-12 lg:gap-20 shadow-2xl"
-          >
-            {/* Left: Customer Logo Area */}
-            <div className="w-full lg:w-[40%] flex items-center justify-center">
-              <img 
-                src="https://duveworld.com/wp-content/uploads/2023/10/duve-logo-new.png" 
-                alt="DuveWorld Logo" 
-                className="w-full max-w-[200px] md:max-w-[280px] h-auto object-contain"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = "https://placehold.co/400x400/0A0F1E/3B82F6?text=DuveWorld";
-                }}
+          <ul className="md:col-span-8 scrim">
+            {services.map((s) => (
+              <li key={s.slug} className="border-b border-brand-line first:border-t last:border-b-0">
+                <Link
+                  to={`/services#${s.slug}`}
+                  className="group grid grid-cols-[1fr_auto] sm:grid-cols-[13rem_1fr_auto] items-baseline gap-x-6 gap-y-1 py-6 -mx-3 px-3 rounded-md hover:bg-white/[0.025] transition-colors"
+                >
+                  <span className="t-h3 text-brand-text">{s.title}</span>
+                  <span className="col-span-2 sm:col-span-1 row-start-2 sm:row-start-auto text-brand-secondary">{s.summary}</span>
+                  <ArrowRight
+                    className="col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto w-4 h-4 text-brand-muted group-hover:text-brand-text group-hover:translate-x-1 transition-[color,transform]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      )}
+
+      {/* Client work */}
+      <section className="border-t border-brand-line" aria-labelledby="work-heading">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32">
+          <h2 id="work-heading" className="t-h2 text-brand-text">Client work</h2>
+
+          <div className="mt-12 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <div className="lg:col-span-5 panel aspect-[4/3] flex items-center justify-center p-10">
+              <img
+                src="/images/duveworld-logo.webp"
+                width={640}
+                height={273}
+                alt="DuveWorld logo"
+                loading="lazy"
+                decoding="async"
+                className="w-full max-w-[18rem] h-auto object-contain"
               />
             </div>
 
-            {/* Right: Customer Details */}
-            <div className="flex-1 space-y-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                  <h3 className="text-4xl md:text-5xl font-black text-brand-text tracking-tighter">DuveWorld</h3>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Globe className="w-4 h-4 text-brand-primary" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-brand-secondary">Global Digital Presence</span>
-                  </div>
-                </div>
-                <a 
-                  href="https://duveworld.com/" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center px-6 py-3 bg-white/5 border border-brand-primary/10 hover:bg-brand-primary hover:text-white rounded-full text-[10px] font-black uppercase tracking-widest transition-all group"
-                >
-                  Visit Website <ExternalLink className="ml-2 w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </a>
-              </div>
-
-              <p className="text-brand-secondary text-base md:text-lg font-medium leading-relaxed italic">
-                "DuveWorld is one of our early partners where we delivered a complete digital presence, including a modern website, social media management, and AI-driven video creation. This project reflects our ability to handle design, marketing, and intelligent content under one integrated workflow."
+            <div className="lg:col-span-7 scrim">
+              <h3 className="t-h2 text-brand-text">DuveWorld</h3>
+              <p className="mt-5 text-brand-secondary text-lg max-w-[58ch]">
+                One of our early partners. We delivered DuveWorld's complete digital presence: a modern website, social
+                media management and AI-driven video, handled by one team in one workflow.
               </p>
-
-              <div className="pt-6 border-t border-brand-primary/10">
-                <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-brand-primary mb-6">Services Provided</h4>
-                <div className="flex flex-wrap gap-3">
-                  {customerTags.map((tag, i) => (
-                    <span key={i} className="px-4 py-2 bg-brand-primary/10 rounded-xl text-[9px] font-black uppercase tracking-widest text-brand-text border border-brand-primary/5">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <ul className="mt-8 flex flex-wrap gap-2" aria-label="Services provided">
+                {duveServices.map((tag) => (
+                  <li key={tag} className="px-3 py-1.5 rounded-md border border-brand-line text-sm text-brand-text">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="https://duveworld.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link inline-flex items-center gap-1.5 mt-8"
+              >
+                Visit duveworld.com
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Value Proposition */}
-      <section className="py-24 px-6 relative border-t border-brand-primary/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            {features.map((feature, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="flex flex-col items-center text-center p-8 glass-card rounded-[2.5rem] border-brand-primary/5"
-              >
-                <div className="w-16 h-16 rounded-2xl bg-brand-primary/10 flex items-center justify-center mb-6 text-brand-primary">
-                  {/* Fix: use React.ReactElement<any> to avoid TS error on 'size' prop */}
-                  {React.cloneElement(feature.icon as React.ReactElement<any>, { size: 32 })}
-                </div>
-                <h3 className="text-xl font-black mb-4 text-brand-text uppercase tracking-tight">{feature.title}</h3>
-                <p className="text-brand-secondary text-sm font-medium leading-relaxed">{feature.desc}</p>
-              </motion.div>
-            ))}
           </div>
         </div>
       </section>
 
-      {/* Process Section */}
-      <section className="py-24 px-6 bg-brand-bg/50 border-t border-brand-primary/10">
-        <div className="max-w-7xl mx-auto text-center">
-          <motion.h2 
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-4xl font-black mb-16 uppercase tracking-tight text-brand-text"
-          >
-            Our <span className="text-gradient">Process.</span>
-          </motion.h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {processSteps.map((step, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="relative p-8 glass-card rounded-3xl border-brand-primary/5 text-left"
-              >
-                <span className="text-5xl font-black text-brand-primary/5 absolute top-4 right-6 select-none">{step.number}</span>
-                <div className="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center text-brand-primary mb-6">
-                  {step.icon}
-                </div>
-                <h3 className="text-lg font-black mb-3 text-brand-text uppercase tracking-tight">{step.title}</h3>
-                <p className="text-brand-secondary text-xs font-medium leading-relaxed">{step.desc}</p>
-              </motion.div>
-            ))}
+      {/* Process */}
+      <section className="border-t border-brand-line" aria-labelledby="process-heading">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-24 md:py-32">
+          <h2 id="process-heading" className="t-h2 text-brand-text max-w-[20ch]">How a project runs</h2>
+          <div className="mt-14 scrim">
+            <StepRail steps={processSteps} />
           </div>
         </div>
       </section>
-      
-      {/* Final CTA */}
-      <section className="py-24 px-6 text-center">
-        <div className="max-w-4xl mx-auto glass-card p-12 md:p-20 rounded-[3rem] border-brand-primary/10 shadow-2xl">
-          <h2 className="text-3xl md:text-5xl font-black text-brand-text mb-8 tracking-tight">Ready to Scale?</h2>
-          <p className="text-brand-secondary text-lg mb-12 font-medium max-w-xl mx-auto">
-            Our systems are built for long-term growth and high-performance execution. Let's start building yours.
-          </p>
-          <a 
-            href="#/contact" 
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center px-12 py-5 bg-brand-primary text-white hover:bg-brand-hover rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-brand-primary/30"
-          >
-            Start Conversion
-          </a>
+
+      {/* Close: right half left open for the logo the particles form */}
+      <section className="border-t border-brand-line" aria-labelledby="close-heading">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-32 pb-[24rem] md:py-44 grid md:grid-cols-12 gap-10">
+          <div className="md:col-span-6 scrim">
+            <h2 id="close-heading" className="t-h1 text-brand-text max-w-[16ch]">
+              Tell us about your project.
+            </h2>
+            <p className="mt-6 t-lede max-w-[44ch]">
+              Send a few lines about what you need. We reply by email with next steps and an estimate.
+            </p>
+            <Link to="/contact" target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full sm:w-auto mt-10">
+              Start a project
+              <ArrowUpRight className="arrow-out w-4 h-4" aria-hidden="true" />
+            </Link>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href="mailto:contact@orbytrixx.com" className="text-brand-secondary hover:text-brand-text transition-colors whitespace-nowrap">contact@orbytrixx.com</a>
+              <a href="tel:+917488932243" className="text-brand-secondary hover:text-brand-text transition-colors tabular-nums whitespace-nowrap">+91 74889 32243</a>
+            </div>
+          </div>
         </div>
       </section>
-    </div>
+    </>
   );
 };
 

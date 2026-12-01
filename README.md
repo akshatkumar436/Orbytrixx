@@ -53,3 +53,34 @@ The website is built as a **Single Page Application (SPA)** with a focus on:
 
 ## 📂 Project Structure
 
+
+```
+App.tsx               Routes (clean URLs via BrowserRouter), intro splash, page meta
+components/           Navbar, Footer, forms helpers, country code picker, page-meta hook
+pages/                Home, Services, About, WhyOrbytrixx, Careers, Contact, Privacy, NotFound
+seo/routes.json       Title + description for every page (used at build time and in the browser)
+scripts/prerender-meta.mjs  Writes about.html, contact.html… with per-page meta, plus 404.html
+public/               favicon, OG image, robots.txt, sitemap.xml, web manifest, images
+vercel.json           Clean URLs, security headers, asset caching
+```
+
+## 🧑‍💻 Development
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # type-check + production build into dist/
+npm run preview
+```
+
+### Environment variables
+
+| Name | Used for |
+|---|---|
+| `VITE_WEB3FORMS_KEY` | Web3Forms access key — delivers both the Contact and Careers forms to the team inbox. Set it in Vercel → Project → Settings → Environment Variables. |
+
+### Adding a page
+
+1. Create the component in `pages/` and add a `<Route>` in `App.tsx`.
+2. Add its title/description to `seo/routes.json`.
+3. Add the URL to `public/sitemap.xml`.

@@ -1,93 +1,93 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Twitter, Github, Instagram, Mail } from 'lucide-react';
 import LogoIcon from './LogoIcon';
+import { services } from './services';
+
+const company = [
+  { name: 'Services', to: '/services' },
+  { name: 'About', to: '/about' },
+  { name: 'Why us', to: '/why-us' },
+  { name: 'Careers', to: '/careers' },
+];
+
+const social = [
+  { name: 'X (Twitter)', url: 'https://x.com/orbytrixx' },
+  { name: 'Instagram', url: 'https://www.instagram.com/orbytrixx/' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/144041057/' },
+  { name: 'GitHub', url: 'https://github.com/orbytrixx' },
+];
+
+const linkClass = 'text-brand-secondary hover:text-brand-text transition-colors';
 
 const Footer: React.FC = () => {
-  const socialLinks = [
-    { name: 'Email', icon: <Mail className="w-5 h-5" />, url: 'mailto:contact@orbytrixx.com' },
-    { name: 'X (Twitter)', icon: <Twitter className="w-5 h-5" />, url: 'https://x.com/orbytrixx' },
-    { name: 'Instagram', icon: < Instagram className="w-5 h-5" />, url: 'https://www.instagram.com/orbytrixx/' },
-    { name: 'GitHub', icon: <Github className="w-5 h-5" />, url: 'https://github.com/orbytrixx' },
-  ];
-
-  const services = [
-    { name: 'Web Development', slug: 'web-development' },
-    { name: 'Autonomous AI', slug: 'autonomous-ai' },
-    { name: 'Digital Marketing', slug: 'digital-marketing' },
-    { name: 'Video & AI Ads', slug: 'video-ai-ads' },
-    { name: 'Graphic Design', slug: 'graphic-designing' },
-    { name: 'Data Analysis', slug: 'data-analysis' },
-    { name: 'Martech Solutions', slug: 'martech-solutions' },
-  ];
-
   return (
-    <footer className="bg-brand-bg border-t border-brand-primary/10 pt-24 pb-12 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-20 mb-24 relative z-10">
-          {/* 1. ORBYTRIXX Section (Brand) */}
-          <div className="flex flex-col">
-            <div className="flex items-center space-x-4 mb-8 select-none cursor-default min-h-[40px]">
-              <LogoIcon className="w-6 h-6" />
-              <div className="flex flex-col">
-                <span className="text-lg font-black tracking-[0.3em] text-brand-text">ORBYTRIXX</span>
-                <span className="text-[8px] font-bold text-brand-primary uppercase tracking-widest -mt-1">Designed to Build. Built to Scale.</span>
-              </div>
-            </div>
-            <p className="text-brand-secondary text-sm leading-relaxed mb-10 max-w-sm font-medium">
-              Architecting high-performance digital ecosystems optimized for speed and built for global scale. Excellence in execution.
-            </p>
-            <div className="flex space-x-6">
-              {socialLinks.map((social) => (
-                <a 
-                  key={social.name}
-                  href={social.url} 
-                  target={social.name === 'Email' ? '_self' : '_blank'} 
-                  rel="noopener noreferrer"
-                  aria-label={`${social.name === 'Email' ? 'Contact' : 'Follow'} Orbytrixx on ${social.name}`}
-                  className="text-brand-secondary/60 hover:text-brand-primary hover:scale-110 transition-all duration-300"
-                >
-                  {social.icon}
-                </a>
-              ))}
-            </div>
+    <footer className="border-t border-brand-line bg-brand-bg">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-x-8 gap-y-12">
+          <div className="col-span-2 md:col-span-3 lg:col-span-4">
+            <Link to="/" aria-label="Orbytrixx home" translate="no" className="inline-flex items-center gap-3 rounded-md">
+              <LogoIcon className="w-7 h-7" />
+              <span className="text-[0.95rem] font-semibold tracking-[0.22em] text-brand-text">ORBYTRIXX</span>
+            </Link>
+            <p className="mt-5 text-brand-secondary max-w-xs">A digital studio building websites, AI assistants and campaigns for growing businesses.</p>
           </div>
 
-          {/* 2. Navigation Section */}
-          <div className="flex flex-col">
-            <h4 className="text-brand-text font-black mb-8 uppercase tracking-[0.2em] text-[10px] cursor-default select-none h-[40px] flex items-center">Navigation</h4>
-            <ul className="space-y-4">
-              <li><Link to="/" className="text-brand-secondary text-xs font-bold uppercase tracking-widest hover:text-brand-primary transition-colors">Home</Link></li>
-              <li><Link to="/services" className="text-brand-secondary text-xs font-bold uppercase tracking-widest hover:text-brand-primary transition-colors">Services</Link></li>
-              <li><Link to="/about" className="text-brand-secondary text-xs font-bold uppercase tracking-widest hover:text-brand-primary transition-colors">About</Link></li>
-              <li><Link to="/careers" className="text-brand-secondary text-xs font-bold uppercase tracking-widest hover:text-brand-primary transition-colors">Careers</Link></li>
-              <li><a href="#/contact" target="_blank" rel="noopener noreferrer" className="text-brand-secondary text-xs font-bold uppercase tracking-widest hover:text-brand-primary transition-colors">Connect</a></li>
-            </ul>
-          </div>
-
-          {/* 3. Services Section */}
-          <div className="flex flex-col">
-            <h4 className="text-brand-text font-black mb-8 uppercase tracking-[0.2em] text-[10px] cursor-default select-none h-[40px] flex items-center">Services</h4>
-            <ul className="grid grid-cols-1 gap-4">
-              {services.map((service) => (
-                <li key={service.name}>
-                  <Link 
-                    to={`/services?service=${service.slug}`} 
-                    className="text-brand-secondary text-xs font-bold uppercase tracking-widest hover:text-brand-primary transition-colors block"
-                  >
-                    {service.name}
-                  </Link>
+          <div className="lg:col-span-2">
+            <h2 className="text-sm font-medium text-brand-text mb-4">Company</h2>
+            <ul className="space-y-2.5 text-[0.9375rem]">
+              {company.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className={linkClass}>{item.name}</Link>
                 </li>
               ))}
             </ul>
           </div>
+
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-medium text-brand-text mb-4">Services</h2>
+            <ul className="space-y-2.5 text-[0.9375rem]">
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <Link to={`/services#${s.slug}`} className={linkClass}>{s.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="col-span-2 md:col-span-1 lg:col-span-3">
+            <h2 className="text-sm font-medium text-brand-text mb-4">Contact</h2>
+            <ul className="space-y-2.5 text-[0.9375rem]">
+              <li><a href="mailto:contact@orbytrixx.com" className={linkClass}>contact@orbytrixx.com</a></li>
+              <li><a href="tel:+917488932243" className={`${linkClass} tabular-nums`}>+91 74889 32243</a></li>
+              <li className="text-brand-secondary">Greater Noida, India</li>
+              <li className="pt-2">
+                <Link to="/contact" target="_blank" rel="noopener noreferrer" className="link">Start a project</Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div className="pt-12 border-t border-brand-primary/5 flex flex-col md:flex-row justify-between items-center text-brand-secondary/50 text-[9px] uppercase tracking-[0.3em] font-black">
-          <p>© 2026 Orbytrixx. Excellence in Execution.</p>
+        <div className="mt-20 pt-6 border-t border-brand-line flex flex-col-reverse lg:flex-row gap-4 lg:items-center justify-between t-meta">
+          <p>© {new Date().getFullYear()} Orbytrixx. All rights reserved.</p>
+          <ul className="flex flex-wrap gap-x-4 sm:gap-x-6 gap-y-2">
+            {social.map((s) => (
+              <li key={s.name}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="hover:text-brand-text transition-colors">
+                  {s.name === 'X (Twitter)' ? (
+                    <>
+                      <span className="sm:hidden">X</span>
+                      <span className="hidden sm:inline">X (Twitter)</span>
+                    </>
+                  ) : (
+                    s.name
+                  )}
+                </a>
+              </li>
+            ))}
+            <li><Link to="/privacy" className="hover:text-brand-text transition-colors">Privacy policy</Link></li>
+          </ul>
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-white/10 to-transparent -z-10" />
     </footer>
   );
 };

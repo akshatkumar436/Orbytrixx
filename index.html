@@ -1,90 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="WEFBI2jD8y4lUvvcWrqJNvF1jpZrtf95cLQxglgnHJg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orbytrixx | Intelligent Digital Solutions</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-          theme: {
-            extend: {
-              colors: {
-                brand: {
-                  bg: '#0A0F1E',
-                  primary: '#3B82F6',
-                  hover: '#2563EB',
-                  text: '#F8FAFC',
-                  secondary: '#94A3B8',
-                }
-              }
-            }
-          }
-        }
+
+    <title>Orbytrixx | Web Development, AI Systems &amp; Digital Marketing Agency</title>
+    <meta name="description" content="Orbytrixx designs and builds fast websites, AI chat and voice assistants, digital marketing campaigns and AI video ads for growing businesses. Based in Greater Noida, India." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.orbytrixx.com/" />
+    <meta name="theme-color" content="#0A0F1E" />
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Orbytrixx" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://www.orbytrixx.com/" />
+    <meta property="og:title" content="Orbytrixx | Web Development, AI Systems &amp; Digital Marketing Agency" />
+    <meta property="og:description" content="Orbytrixx designs and builds fast websites, AI chat and voice assistants, digital marketing campaigns and AI video ads for growing businesses. Based in Greater Noida, India." />
+    <meta property="og:image" content="https://www.orbytrixx.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Orbytrixx — Designed to Build. Built to Scale." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@orbytrixx" />
+    <meta name="twitter:title" content="Orbytrixx | Web Development, AI Systems &amp; Digital Marketing Agency" />
+    <meta name="twitter:description" content="Orbytrixx designs and builds fast websites, AI chat and voice assistants, digital marketing campaigns and AI video ads for growing businesses. Based in Greater Noida, India." />
+    <meta name="twitter:image" content="https://www.orbytrixx.com/og-image.png" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "Orbytrixx",
+        "url": "https://www.orbytrixx.com/",
+        "logo": "https://www.orbytrixx.com/apple-touch-icon.png",
+        "image": "https://www.orbytrixx.com/og-image.png",
+        "description": "Web development, AI assistants, digital marketing, AI video ads and graphic design for growing businesses.",
+        "slogan": "Designed to Build. Built to Scale.",
+        "foundingDate": "2025-12-24",
+        "email": "contact@orbytrixx.com",
+        "telephone": "+91-7488932243",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Greater Noida",
+          "addressRegion": "Uttar Pradesh",
+          "addressCountry": "IN"
+        },
+        "areaServed": "Worldwide",
+        "sameAs": [
+          "https://x.com/orbytrixx",
+          "https://www.instagram.com/orbytrixx/",
+          "https://www.linkedin.com/company/144041057/",
+          "https://github.com/orbytrixx"
+        ]
+      }
     </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0A0F1E;
-            color: #F8FAFC;
-            overflow-x: hidden;
-        }
-        ::selection {
-            background-color: #3B82F6;
-            color: #fff;
-        }
-        .glass-card {
-            background: rgba(20, 28, 45, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(80, 120, 255, 0.15);
-        }
-        .neon-glow {
-            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.15);
-        }
-        .text-gradient {
-            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .bg-grid {
-            background-size: 60px 60px;
-            background-image: 
-                linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
-        }
-        /* Custom scrollbar for dark theme */
-        ::-webkit-scrollbar {
-          width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-          background: #0A0F1E;
-        }
-        ::-webkit-scrollbar-thumb {
-          background: #1E293B;
-          border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-          background: #3B82F6;
-        }
-    </style>
-<script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react-router-dom": "https://esm.sh/react-router-dom@^7.11.0",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
-    "framer-motion": "https://esm.sh/framer-motion@^12.23.26"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
-</head>
-<body>
+
+    <script type="module" src="/index.tsx"></script>
+  </head>
+  <body>
+    <noscript>
+      <p style="padding:2rem;font-family:sans-serif;color:#F8FAFC;background:#0A0F1E">
+        Orbytrixx designs and builds websites, AI systems and digital marketing for growing businesses.
+        Please enable JavaScript to view this site, or email us at
+        <a href="mailto:contact@orbytrixx.com" style="color:#60A5FA">contact@orbytrixx.com</a>.
+      </p>
+    </noscript>
     <div id="root"></div>
-<script type="module" src="/index.tsx"></script>
-</body>
+  </body>
 </html>

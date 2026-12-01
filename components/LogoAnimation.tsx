@@ -66,12 +66,6 @@ const LogoAnimation: React.FC<LogoAnimationProps> = ({ showWordmark = true }) =>
           </g>
         </svg>
 
-        {/* Ambient glow tuned for blue theme */}
-        <motion.div
-          animate={{ opacity: [0.1, 0.2, 0.1] }}
-          transition={{ duration: 6, repeat: Infinity }}
-          className="absolute inset-0 bg-brand-primary/20 blur-3xl -z-10 scale-150"
-        />
       </div>
 
       {showWordmark && (
@@ -81,14 +75,14 @@ const LogoAnimation: React.FC<LogoAnimationProps> = ({ showWordmark = true }) =>
             {letters.map((char, i) => (
               <motion.span
                 key={i}
-                initial={{ opacity: 0, y: 10, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ 
                   duration: 0.8, 
                   delay: 1.2 + (i * 0.08), 
                   ease: [0.215, 0.61, 0.355, 1] 
                 }}
-                className={`text-4xl md:text-5xl font-black tracking-widest text-brand-text px-0.5 md:px-1 ${
+                className={`text-4xl md:text-5xl font-semibold tracking-[0.12em] text-brand-text px-0.5 md:px-1 ${
                   i >= 7 ? 'text-brand-primary' : ''
                 }`}
               >
@@ -102,7 +96,7 @@ const LogoAnimation: React.FC<LogoAnimationProps> = ({ showWordmark = true }) =>
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: '100%', opacity: 1 }}
             transition={{ duration: 1.5, delay: 2, ease: "circOut" }}
-            className="h-[1.5px] bg-gradient-to-r from-transparent via-brand-primary/30 to-transparent mt-6 w-64 max-w-full"
+            className="h-px bg-brand-line mt-6 w-64 max-w-full"
           />
         </>
       )}
