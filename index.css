@@ -1,0 +1,218 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* Large-screen scaling: 16px up to ~1536px wide, then grows smoothly to
+       20px at 2560px (27" displays). All sizes are rem-based, so the layout,
+       text and max content width scale together instead of leaving the
+       sides of big monitors empty. Phones, tablets and laptops are unchanged. */
+    font-size: clamp(16px, calc(10px + 0.390625vw), 20px);
+  }
+  body {
+    @apply font-sans antialiased;
+    background-color: #0a0f1e;
+    color: #eef2f8;
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-x: hidden;
+    caret-color: #3b82f6;
+    touch-action: manipulation;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+  ::selection {
+    background-color: rgba(59, 130, 246, 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #6aa6ff;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  select {
+    background-color: #0a0f1e;
+    color: #eef2f8;
+  }
+}
+
+@layer components {
+  /* ---------- Type roles ---------- */
+  .t-display {
+    font-weight: 600;
+    font-size: clamp(2.2rem, 5.9vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  /* Hero headline shares its row with the assistant demo on wide screens */
+  @media (min-width: 1024px) {
+    .t-display--hero {
+      font-size: clamp(3rem, 4.2vw, 4rem);
+    }
+  }
+  .t-h1 {
+    font-weight: 600;
+    font-size: clamp(2.1rem, 4.3vw, 3.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+  }
+  .t-h2 {
+    font-weight: 600;
+    font-size: clamp(1.625rem, 2.8vw, 2.375rem);
+    line-height: 1.12;
+    letter-spacing: -0.032em;
+  }
+  .t-h3 {
+    font-weight: 600;
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    letter-spacing: -0.018em;
+  }
+  .t-lede {
+    font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+    line-height: 1.65;
+    color: #9ba7b9;
+  }
+  .t-meta {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #7a879e;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Actions ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-12 px-5 rounded-lg text-[0.9rem] font-semibold tracking-[-0.01em] whitespace-nowrap select-none;
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    @apply bg-brand-action text-white hover:bg-brand-action-hover;
+  }
+  .btn-secondary {
+    @apply border border-brand-line text-brand-text hover:border-brand-secondary/50 hover:bg-white/[0.03];
+  }
+  .btn svg {
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:hover svg.arrow-out {
+    transform: translate(2px, -2px);
+  }
+  .link {
+    @apply text-brand-link underline decoration-brand-link/40 underline-offset-4 hover:decoration-brand-link;
+    transition: text-decoration-color 150ms;
+  }
+
+  /* ---------- Surfaces ---------- */
+  .panel {
+    @apply bg-brand-panel border border-brand-line rounded-xl;
+  }
+  .rule {
+    @apply border-t border-brand-line;
+  }
+  /* Soft dark backing behind text that sits over the particle scenes:
+     particles dim behind the words and stay bright everywhere else. */
+  /* `.scrim` marks text blocks that sit over the particle scenes. The scenes
+     read these positions and dim the particles behind them (see
+     createTextMask in components/scene/gl.ts); nothing is painted here. */
+  .scrim {
+    position: relative;
+  }
+  /* Horizontal row that starts on the content edge and bleeds off the right side */
+  .bleed-row {
+    padding-left: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+    padding-right: 1.5rem;
+    scroll-padding-left: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+    padding-bottom: 0.25rem;
+  }
+  @media (min-width: 1024px) {
+    .bleed-row {
+      padding-left: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem));
+      padding-right: 2.5rem;
+      scroll-padding-left: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem));
+    }
+  }
+
+  /* ---------- Forms ---------- */
+  .form-field {
+    @apply w-full bg-brand-bg border border-brand-line rounded-lg px-4 py-3.5 text-[0.9375rem] text-brand-text outline-none placeholder:text-brand-muted;
+    transition-property: border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  .form-field:hover {
+    border-color: #2a3756;
+  }
+  .form-field:focus {
+    @apply border-brand-primary ring-2 ring-brand-primary/25;
+  }
+  .form-field-error,
+  .form-field-error:hover {
+    @apply border-red-400/80;
+  }
+  .form-label {
+    @apply block text-sm font-medium text-brand-text mb-2;
+  }
+}
+
+/* Service illustrations: gentle tilt loop on the current card */
+@keyframes sv-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+.sv-tilt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-tilt 5s ease-in-out infinite;
+}
+
+/* Scrollbar in the page palette */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0f1e;
+}
+::-webkit-scrollbar-thumb {
+  background: #1d2740;
+  border: 2px solid #0a0f1e;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2a3756;
+}
+html {
+  scrollbar-color: #1d2740 #0a0f1e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

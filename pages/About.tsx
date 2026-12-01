@@ -1,197 +1,116 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Shield, Target, Cpu, Code, TrendingUp, Sparkles, Calendar, Zap, Rocket, Globe } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+
+const timeline = [
+  {
+    date: 'December 2025',
+    title: 'The beginning',
+    desc: 'Orbytrixx was founded in India by two engineers who believe good digital systems come from discipline, not shortcuts.',
+  },
+  {
+    date: 'Early 2026',
+    title: 'Laying the foundations',
+    desc: 'We spent our first months building clean, scalable systems and refining how we deliver each service.',
+  },
+  {
+    date: 'Today',
+    title: 'Delivering for clients',
+    desc: 'We deliver websites, AI assistants, digital marketing and AI-driven media, with speed and long-term maintainability built into every project.',
+  },
+  {
+    date: 'Next',
+    title: 'The road ahead',
+    desc: 'We aim to become a digital partner that growing businesses around the world can rely on.',
+  },
+];
 
 const About: React.FC = () => {
-  const timeline = [
-    {
-      date: "December 2025",
-      title: "The Beginning",
-      desc: "Orbytrixx was founded in India by two engineers with a shared belief: great digital systems are built with discipline, not shortcuts.",
-      icon: <Calendar className="w-5 h-5" />
-    },
-    {
-      date: "Early 2026",
-      title: "Building from Zero",
-      desc: "With zero clients and a clear engineering-first mindset, we focused on creating clean, scalable systems and refining our service framework.",
-      icon: <Zap className="w-5 h-5" />
-    },
-    {
-      date: "Today",
-      title: "Engineering in Motion",
-      desc: "We now deliver web platforms, autonomous AI systems, digital marketing, and AI-driven media solutions — building every project with performance, clarity, and long-term scalability at the core.",
-      icon: <Rocket className="w-5 h-5" />
-    },
-    {
-      date: "The Road Ahead",
-      title: "The Road Ahead",
-      desc: "We continue to grow carefully, guided by technical excellence, integrity, and a long-term vision to become a trusted global digital partner.",
-      icon: <Globe className="w-5 h-5" />
-    }
-  ];
-
   return (
-    <div className="py-24 px-6 bg-brand-bg relative min-h-screen">
-      <div className="absolute inset-0 bg-grid opacity-40 -z-10" />
-      
-      <div className="max-w-5xl mx-auto">
-        {/* Hero Section */}
-        <section className="text-center mb-24">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-block px-5 py-1.5 rounded-full border border-brand-primary/20 bg-brand-primary/10 text-brand-primary text-[10px] font-black mb-8 tracking-[0.4em] uppercase"
-          >
-            Engineering Excellence
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-black mb-8 leading-tight text-brand-text tracking-tighter"
-          >
-            The <span className="text-gradient">Orbytrixx</span> Narrative.
-          </motion.h1>
-          <div className="w-24 h-1 bg-brand-primary mx-auto rounded-full opacity-30" />
-        </section>
+    <div className="max-w-7xl mx-auto px-6 lg:px-10">
+      <header className="pt-16 md:pt-24 pb-16 md:pb-24 max-w-4xl scrim">
+        <h1 className="t-h1 text-brand-text">About Orbytrixx</h1>
+        <p className="mt-6 t-lede max-w-[52ch]">
+          A digital studio founded on 24 December 2025 in Greater Noida, India, by two engineers.
+        </p>
+      </header>
 
-        {/* Core Content Narrative */}
-        <section className="space-y-16 mb-32">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="glass-card p-8 md:p-16 rounded-[3rem] border-brand-primary/10 shadow-2xl relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-brand-primary/5 rounded-full blur-[100px] -z-10" />
-            
-            <div className="max-w-3xl mx-auto space-y-8">
-              <p className="text-xl md:text-2xl text-brand-text font-semibold leading-relaxed">
-                Orbytrixx is a service-based technology company founded on <span className="text-brand-primary">24 December 2025</span> in India by two engineers with a clear vision — to build high-performance digital systems with discipline, clarity, and long-term scalability.
-              </p>
-              
-              <div className="h-px w-full bg-brand-primary/10" />
+      <section className="py-16 md:py-24 border-t border-brand-line grid md:grid-cols-12 gap-x-10 gap-y-10" aria-label="Who we are">
+        <p className="scrim md:col-span-6 text-[clamp(1.375rem,2.2vw,1.875rem)] leading-[1.35] text-brand-text max-w-[30ch]">
+          We set out to build digital systems with discipline, clarity and room to grow.
+        </p>
+        <div className="scrim md:col-start-7 md:col-span-6 space-y-5 text-brand-secondary text-lg">
+          <p>
+            We started with an engineering-first mindset. From the beginning, our focus has been on
+            websites and systems that are reliable, easy to maintain and built to grow with the businesses that use them.
+          </p>
+        </div>
 
-              <p className="text-brand-secondary text-lg leading-relaxed font-medium">
-                We started with zero clients and a strong engineering-first mindset. From the beginning, our focus has been on designing and building digital solutions that are reliable, maintainable, and built to grow with businesses over time.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-                <div className="p-6 bg-white/5 border border-brand-primary/5 rounded-2xl">
-                  <h4 className="text-[10px] font-black text-brand-primary uppercase tracking-widest mb-3">Our Role</h4>
-                  <p className="text-sm text-brand-secondary leading-relaxed">
-                    We work as an engineering partner — not just a service provider. Every system we design is built with clean structure, performance focus, and future readiness.
-                  </p>
-                </div>
-                <div className="p-6 bg-white/5 border border-brand-primary/5 rounded-2xl">
-                  <h4 className="text-[10px] font-black text-brand-primary uppercase tracking-widest mb-3">Our Philosophy</h4>
-                  <p className="text-sm text-brand-secondary leading-relaxed">
-                    At Orbytrixx, we believe that strong engineering creates lasting impact, clarity in systems leads to better business outcomes, and every solution should be built to scale from day one.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* New "Our Story" Timeline Section */}
-        <section className="mb-32">
-          <div className="text-center mb-16">
-            <h2 className="text-2xl font-black text-brand-text uppercase tracking-widest">Our Story</h2>
-            <div className="w-12 h-0.5 bg-brand-primary/40 mx-auto mt-4" />
+        <dl className="md:col-span-5 md:row-span-2 self-start grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 gap-x-6 gap-y-6 md:mt-4 border-t border-brand-line pt-6 md:max-w-[16rem]">
+          <div>
+            <dt className="t-meta">Founded</dt>
+            <dd className="mt-1 text-brand-text">24 Dec 2025</dd>
           </div>
-
-          <div className="max-w-4xl mx-auto relative px-4">
-            {/* Timeline Line */}
-            <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-px bg-brand-primary/10 -translate-x-1/2" />
-
-            <div className="space-y-16">
-              {timeline.map((milestone, i) => (
-                <motion.div 
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className={`relative flex flex-col md:flex-row items-center gap-8 ${i % 2 !== 0 ? 'md:flex-row-reverse' : ''}`}
-                >
-                  {/* Icon Node */}
-                  <div className="absolute left-[31px] md:left-1/2 w-8 h-8 rounded-full bg-brand-bg border-2 border-brand-primary flex items-center justify-center text-brand-primary z-10 -translate-x-1/2 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
-                    {/* Fix: use React.ReactElement<any> to avoid TS error on 'size' prop */}
-                    {React.cloneElement(milestone.icon as React.ReactElement<any>, { size: 14 })}
-                  </div>
-
-                  {/* Content Card */}
-                  <div className={`w-full md:w-[45%] ${i % 2 !== 0 ? 'md:text-right' : 'md:text-left'} ml-12 md:ml-0`}>
-                    <div className="glass-card p-6 rounded-2xl border-brand-primary/5 hover:border-brand-primary/20 transition-all">
-                      <span className="text-[10px] font-black text-brand-primary uppercase tracking-[0.2em] mb-2 block">
-                        {milestone.date}
-                      </span>
-                      <h3 className="text-lg font-black text-brand-text mb-3 tracking-tight">
-                        {milestone.title}
-                      </h3>
-                      <p className="text-brand-secondary text-xs font-medium leading-relaxed">
-                        {milestone.desc}
-                      </p>
-                    </div>
-                  </div>
-                  {/* Spacer for the other side on desktop */}
-                  <div className="hidden md:block w-[45%]" />
-                </motion.div>
-              ))}
-            </div>
+          <div>
+            <dt className="t-meta">Team</dt>
+            <dd className="mt-1 text-brand-text">2 engineers</dd>
           </div>
-        </section>
-
-        {/* Services & Capability Overview */}
-        <section className="mb-32">
-          <div className="text-center mb-16">
-            <h2 className="text-2xl font-black text-brand-text uppercase tracking-widest">Global Capabilities</h2>
+          <div>
+            <dt className="t-meta">Services</dt>
+            <dd className="mt-1 text-brand-text">7, one team</dd>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: <Code />, text: "Web Development" },
-              { icon: <Cpu />, text: "Autonomous AI Systems" },
-              { icon: <TrendingUp />, text: "Digital Marketing" },
-              { icon: <Sparkles />, text: "AI-Driven Media Solutions" }
-            ].map((item, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="glass-card p-8 rounded-3xl border-brand-primary/10 flex flex-col items-center text-center group hover:border-brand-primary/30 transition-all shadow-sm"
-              >
-                <div className="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center text-brand-primary mb-6 group-hover:bg-brand-primary group-hover:text-white transition-all">
-                  {/* Fix: use React.ReactElement<any> to avoid TS error on 'size' prop */}
-                  {React.cloneElement(item.icon as React.ReactElement<any>, { size: 20 })}
-                </div>
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-brand-text">{item.text}</h4>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* Vision Statement */}
-        <section className="text-center pb-24 border-t border-brand-primary/10 pt-24">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto space-y-12"
-          >
-            <p className="text-brand-secondary text-lg font-medium leading-relaxed italic">
-              "We are at the early stage of our journey, but we are building with integrity, technical excellence, and a long-term vision to become a trusted digital partner for growing businesses worldwide."
+        </dl>
+        <div className="scrim md:col-start-7 md:col-span-6 grid sm:grid-cols-2 gap-10 pt-6">
+          <div>
+            <h2 className="t-h3 text-brand-text">Our role</h2>
+            <p className="mt-3 text-brand-secondary">
+              We work as an engineering partner. Every system we build has a clean structure, loads fast and is ready
+              for what comes next.
             </p>
-            
-            <div className="space-y-4">
-              <h3 className="text-3xl md:text-4xl font-black text-brand-text tracking-tighter uppercase">
-                Designed to Build. <span className="text-brand-primary">Built to Scale.</span>
-              </h3>
-            </div>
-          </motion.div>
-        </section>
-      </div>
+          </div>
+          <div>
+            <h2 className="t-h3 text-brand-text">Our philosophy</h2>
+            <p className="mt-3 text-brand-secondary">
+              Strong engineering lasts. Clear systems lead to better business decisions. Every solution should be able
+              to scale from day one.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-24 border-t border-brand-line" aria-labelledby="story-heading">
+        <h2 id="story-heading" className="t-h2 text-brand-text">Our story so far</h2>
+        <ol className="mt-12 scrim">
+          {timeline.map((item) => (
+            <li
+              key={item.title}
+              className="grid sm:grid-cols-[12rem_1fr] md:grid-cols-12 gap-x-10 gap-y-2 py-8 border-t border-brand-line"
+            >
+              <p className="md:col-span-3 t-meta pt-1">{item.date}</p>
+              <div className="md:col-span-7">
+                <h3 className="t-h3 text-brand-text">{item.title}</h3>
+                <p className="mt-2 text-brand-secondary max-w-[60ch]">{item.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="py-16 md:py-24 border-t border-brand-line flex flex-col md:flex-row md:items-end justify-between gap-8" aria-labelledby="work-with-us">
+        <div className="scrim">
+          <h2 id="work-with-us" className="t-h2 text-brand-text">Work with us</h2>
+          <p className="mt-4 text-brand-secondary max-w-[44ch]">
+            Hire us for a project, or join the team.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link to="/contact" target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full sm:w-auto">
+            Start a project
+            <ArrowUpRight className="arrow-out w-4 h-4" aria-hidden="true" />
+          </Link>
+          <Link to="/careers" className="btn btn-secondary w-full sm:w-auto">See open roles</Link>
+        </div>
+      </section>
     </div>
   );
 };

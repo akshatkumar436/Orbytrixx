@@ -1,24 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://orbytrixx.com/</loc>
-  </url>
-
-  <url>
-    <loc>https://orbytrixx.com/about</loc>
-  </url>
-
-  <url>
-    <loc>https://orbytrixx.com/services</loc>
-  </url>
-
-  <url>
-    <loc>https://orbytrixx.com/contact</loc>
-  </url>
-
-  <url>
-    <loc>https://orbytrixx.com/careers</loc>
-  </url>
-
+  <url><loc>https://www.orbytrixx.com/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://www.orbytrixx.com/services</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://www.orbytrixx.com/about</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://www.orbytrixx.com/why-us</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://www.orbytrixx.com/careers</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://www.orbytrixx.com/contact</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://www.orbytrixx.com/privacy</loc><lastmod>2026-11-29</lastmod></url>
 </urlset>
