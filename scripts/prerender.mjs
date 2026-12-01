@@ -189,6 +189,9 @@ async function page(path, meta, { noindex = false } = {}) {
   ];
   const body = await render(path === '/404' ? '/this-page-does-not-exist' : path);
   if (!body.includes('<h1')) throw new Error(`prerender: ${path} rendered without an <h1>`);
+  if (/<script[\s>]/.test(body) || body.includes('<div hidden')) {
+    throw new Error(`prerender: ${path} has streamed chunks or inline scripts; the CSP would block them`);
+  }
   let html = template;
   for (const [re, rep] of swaps) {
     if (!re.test(html)) throw new Error(`prerender: pattern not found in index.html: ${re}`);
